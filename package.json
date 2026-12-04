@@ -132,7 +132,7 @@
 				},
 				"colorful-comments.tags": {
 					"type": "array",
-					"description": "Tags which are used to color the comments. Changes require a restart of VS Code to take effect",
+					"description": "Tags which are used to color the comments. Changes apply when settings are saved. Each tag may set overviewRulerColor to mark its comments beside the scrollbar, and overviewRulerLane (left, center, right or full) to position the mark. textDecoration, border and borderRadius accept CSS values",
 					"default": [
 						{
 							"tag": "!",

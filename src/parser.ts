@@ -18,8 +18,21 @@ interface Contributions
     color: string;
     strikethrough: boolean;
     backgroundColor: string;
+    overviewRulerColor?: string;
+    overviewRulerLane?: string;
+    textDecoration?: string;
+    border?: string;
+    borderRadius?: string;
   }];
 }
+
+// Maps the lane names used in settings to VS Code's values
+const rulerLanes: { [name: string]: vscode.OverviewRulerLane } = {
+  left: vscode.OverviewRulerLane.Left,
+  center: vscode.OverviewRulerLane.Center,
+  right: vscode.OverviewRulerLane.Right,
+  full: vscode.OverviewRulerLane.Full
+};
 
 export class Parser
 {
@@ -41,6 +54,21 @@ export class Parser
   private contributions: Contributions = vscode.workspace.getConfiguration('colorful-comments') as any;
 
   public constructor() {
+    this.setTags();
+  }
+
+	/**
+	* Re-reads the user's settings and rebuilds the tag decorations.
+	* Disposing the old decorations also removes their colours from every editor.
+	*/
+
+  public ReloadSettings(): void
+  {
+    for (let tag of this.tags) {
+      tag.decoration.dispose();
+    }
+    this.tags = [];
+    this.contributions = vscode.workspace.getConfiguration('colorful-comments') as any;
     this.setTags();
   }
 
@@ -398,8 +426,26 @@ export class Parser
     for (let item of items)
     {
       let options: vscode.DecorationRenderOptions = { color: item.color, backgroundColor: item.backgroundColor };
+      // Optional CSS values, passed to VS Code as written
+      if (item.textDecoration) {
+        options.textDecoration = item.textDecoration;
+      }
+      if (item.border) {
+        options.border = item.border;
+      }
+      if (item.borderRadius) {
+        options.borderRadius = item.borderRadius;
+      }
       if (item.strikethrough) {
-        options.textDecoration = "line-through";
+        options.textDecoration = this.addLineThrough(item.textDecoration);
+      }
+      // Optional color marker in the overview ruler 
+      if (item.overviewRulerColor) {
+        options.overviewRulerColor = item.overviewRulerColor;
+      }
+      // Accepted values: "left", "center", "right" and "full", in any letter case. A lane only shows if the tag also has an overviewRulerColor.
+      if (item.overviewRulerLane) {
+        options.overviewRulerLane = rulerLanes[item.overviewRulerLane.toLowerCase()];
       }
 
       let escapedSequence = item.tag.replace(/([()[{*+.$^\\|?])/g, '\\$1');
@@ -411,6 +457,26 @@ export class Parser
         decoration: vscode.window.createTextEditorDecorationType(options)
       });
     }
+  }
+
+	/**
+	* Adds a strikethrough to a CSS text-decoration value without replacing it
+	* @param textDecoration The user's own value, if any
+	* @returns {string} The combined value
+	*/
+
+  private addLineThrough(textDecoration?: string): string {
+    if (!textDecoration) {
+      return "line-through";
+    }
+    if (textDecoration.includes("line-through")) {
+      return textDecoration;
+    }
+    // CSS requires line names such as "underline" and "line-through" to be adjacent
+    if (/underline|overline/.test(textDecoration)) {
+      return textDecoration.replace(/underline|overline/, "line-through $&");
+    }
+    return "line-through " + textDecoration;
   }
 
 	/**
