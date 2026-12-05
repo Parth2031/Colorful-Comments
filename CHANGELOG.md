@@ -1,5 +1,10 @@
 # Change Log
 
+## [Unreleased]
+* Tag changes now apply when settings are saved, without reloading the window.
+* Added optional `overviewRulerColor` and `overviewRulerLane` settings for each tag.
+* Added optional `textDecoration`, `border` and `borderRadius` settings for each tag.
+
 ## [0.6.2]
 * Added Brightscript and XML Support but without samples experimented.
 

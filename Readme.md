@@ -31,6 +31,10 @@ When true, the tags (defaults: `! * ? // ~ & ^`) will be detected if they're the
 `colorful-comments.tags`  
 The tags are the characters or sequences used to mark a comment for decoration.
 The default 7 can be modifed to change the colors, and more can be added.
+Changes apply as soon as the settings are saved.
+
+Add the optional `"overviewRulerColor"` to a tag (for example `"#FF2D00"`) to also mark its comments in the overview ruler, beside the scrollbar.
+`"overviewRulerLane"` positions that mark: `"left"`, `"center"`, `"right"` or `"full"`.
 
 ```json
 "colorful-comments.tags": [
@@ -100,6 +104,47 @@ The default 7 can be modifed to change the colors, and more can be added.
   }
 ]
 ```
+
+### Text decorations and borders
+
+Each tag also accepts three optional settings, written as CSS values:
+
+| Setting | What it does | Example values |
+|---|---|---|
+| `textDecoration` | Draws lines under, over or through the text | `"underline"`, `"underline wavy #FF2D00"`, `"overline dotted"`, `"5px underline #5D8584"` |
+| `border` | Draws a box around the comment: width, style, colour | `"1px solid #5D8584"`, `"2px dashed #FF8C00"` |
+| `borderRadius` | Rounds the corners of the border or background | `"3px"`, `"8px"` |
+
+For example:
+
+```json
+"colorful-comments.tags": [
+  {
+    "tag": "!",
+    "color": "#FF2D00",
+    "strikethrough": false,
+    "backgroundColor": "#FF2D0022",
+    "border": "1px solid #FF2D00",
+    "borderRadius": "3px"
+  },
+  {
+    "tag": "?",
+    "color": "#0076FF",
+    "strikethrough": false,
+    "backgroundColor": "transparent",
+    "textDecoration": "underline wavy #0076FF"
+  },
+  {
+    "tag": "//",
+    "color": "#474747",
+    "strikethrough": true,
+    "backgroundColor": "transparent",
+    "textDecoration": "underline dotted"
+  }
+]
+```
+
+When `strikethrough` is `true`, the line through the text is added to your `textDecoration`, and shares its style and colour.
 
 ## Supported Languages 
 
